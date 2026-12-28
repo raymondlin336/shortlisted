@@ -4,6 +4,7 @@ import path from 'node:path';
 import * as D from './db.mjs';
 import { roleKey } from './classify.mjs';
 import { norm } from './places.mjs';
+import { filePath, storeFile } from './files.mjs';
 
 // Reads one JSON document per line, as the page's database export gives them.
 export function docsFrom(file) {
@@ -12,7 +13,15 @@ export function docsFrom(file) {
 export function importDocs(col, file) {
   let added = 0, kept = 0, removed = 0; const L = docsFrom(file), ids = new Set(L.map(([id]) => id)); if (!L.length) throw new Error('No entries found in ' + file);
   D.tx(() => { for (const { id } of D.all('SELECT id FROM docs WHERE col=? AND touched=0', col)) if (!ids.has(id)) { D.deleteDoc(col, id); removed++; }
-    for (const [id, data] of L) { const old = D.one('SELECT touched FROM docs WHERE col=? AND id=?', col, id); if (old?.touched) { kept++; continue; } D.setDoc(col, id, data, { touched: 0 }); added++; } }); return { added, kept, removed };
+    for (const [id, data] of L) { const old = D.one('SELECT touched FROM docs WHERE col=? AND id=?', col, id); if (old?.touched) { kept++; continue; } D.setDoc(col, id, col === 'applications' ? settle(data) : data, { touched: 0 }); added++; } }); return { added, kept, removed };
+}
+// A request made on the old page means nothing here, so those roles go back to where they were.
+const settle = (d) => (d.sent || /^Claude/.test(d.nextStep || '') ? { ...d, sent: '', before: '', nextStep: d.before || (/^Claude/.test(d.nextStep || '') ? 'Not started. Press Open and fill when you are ready.' : d.nextStep) } : d);
+// The files behind the Documents preferences, found by name in the given folders.
+export function importFiles(dirs) {
+  const out = { copied: [], missing: [] };
+  for (const p of D.listDocs('preferences')) if (p.file && !filePath(p.file.id)) { const f = dirs.map((d) => path.join(d, path.basename(p.file.name))).find((x) => fs.existsSync(x) && fs.statSync(x).size === p.file.size); if (f) { storeFile(fs.readFileSync(f), p.file.name, p.file.id); out.copied.push(p.file.name); } else out.missing.push(p.file.name); }
+  return out;
 }
 export function importRoles(file, sources) {
   const L = JSON.parse(fs.readFileSync(file, 'utf8')); let n = 0;

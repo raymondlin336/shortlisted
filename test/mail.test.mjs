@@ -21,6 +21,12 @@ test('confirmation emails mark the right application, once', () => {
   const again = record([L[0], mail('3', 'hr@corelabs.example', 'Thanks for applying', 'Core Labs has received your application for Web Developer Intern')]); assert.deepEqual(again.marked, ['Core Labs: Web Developer Intern']); assert.equal(D.getDoc('applications', 'a').events.length, 2); assert.equal(D.getDoc('applications', 'c1').status, 'Approved');
   assert.match(mailQuery().gmailSearch, /^after:\d{4}\/\d\d\/\d\d /);
 });
+test('finds a company named only in the message, odd wording, and emails that ask for more', () => {
+  add('h', 'Hua Labs', 'Intern Engineer', 'Applied'); add('y', 'Lyra', 'Software Engineer Intern', 'Applied'); for (const id of ['h', 'y']) D.patchDoc('applications', id, { nextStep: '' });
+  const r = record([mail('20', 'x@ats.example', 'Hua Labs application', 'Your application have been received'), mail('21', 'no-reply@ats.example', 'Thanks for applying!', 'We got it')]); assert.deepEqual(r.confirmed, ['Hua Labs: Intern Engineer']); assert.equal(r.readInFull[0].id, '21');
+  assert.deepEqual(record([{ ...mail('21', 'no-reply@ats.example', 'Thanks for applying!', 'We got it. Early talent at Lyra'), full: true }]).confirmed, ['Lyra: Software Engineer Intern']);
+  const todo = mail('22', 'hr@ats.example', 'Next steps with Lyra', 'Please complete the online assessment'); assert.equal(record([todo]).moreToDo[0].id, 'y'); assert.match(D.getDoc('applications', 'y').nextStep, /Next steps with Lyra/); D.patchDoc('applications', 'y', { nextStep: '' }); assert.equal(record([todo]).moreToDo.length, 0);
+});
 test('importing again follows deletions but keeps local changes', () => {
   const f = path.join(home, 'n.txt'), w = (o) => fs.writeFileSync(f, Object.entries(o).map(([id, text]) => JSON.stringify({ notice: 'n', id, data: { text } })).join('\n'));
   w({ x: 'one', y: 'two' }); assert.deepEqual(importDocs('notes', f), { added: 2, kept: 0, removed: 0 }); D.patchDoc('notes', 'x', { text: 'mine' }); w({ z: 'three' }); assert.deepEqual(importDocs('notes', f), { added: 1, kept: 0, removed: 1 }); assert.equal(D.getDoc('notes', 'x').text, 'mine');

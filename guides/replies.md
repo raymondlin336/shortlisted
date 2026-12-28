@@ -5,9 +5,9 @@ Needs an email connector, such as Gmail, that the user has already connected. Wi
 ## Confirmations
 
 1. Call `get_status` and run its `emailCheck.gmailSearch` in the mailbox. Get every page of results.
-2. Pass all of them to `record_confirmations`. It marks matching applications as Applied, so the user never has to press "I submitted it".
-3. For anything `unclear`, read the whole message and pass it again with the full text. If it is still unclear, ask the user which role it was.
-4. An email can also ask for more, such as an extra form or an online test. Set that as the `next_step` with `update_application`, so it shows under "Needs you".
+2. Pass all of them to `record_confirmations`. It marks matching applications as Applied, so the user never has to press "I submitted it", and flags emails that ask for something more.
+3. For anything under `readInFull` or `unclear`, read the whole message and pass it again with its text and `full: true`. If it is still unclear, ask the user which role it was.
+4. For each one under `moreToDo`, read the email and replace the next step with one plain line on what to do and by when, using `update_application`.
 5. Mention applications marked Applied with no confirmation email after a day. They may not have gone through.
 
 ## Replies

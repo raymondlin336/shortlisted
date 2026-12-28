@@ -10,4 +10,4 @@
 5. Tell the user how many roles are new, the few best with one line each, and the page address. At companies with many openings, suggest the best one or two.
 6. Stop. The user approves or skips on the page or in chat. Record chat decisions with `decide_role`.
 
-The page's Prepare button can reach you if you keep `node src/cli.mjs watch` running in the background. When it ends, call `take_requests` and follow the prepare guide.
+The page's Open and fill button can reach you if you keep `node src/cli.mjs watch` running in the background. When it ends, call `take_requests` and follow the prepare guide.

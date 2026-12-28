@@ -1,0 +1,18 @@
+<!doctype html><title>Application</title><form action="/submitted" method="post">
+<label>Full name * <input name="name" required></label><label>Phone <input type="tel" name="phone"></label>
+<label>Why us? <textarea id="why"></textarea></label><label>Country <select id="land"><option value="">Select</option><option>Canada</option><option>United States</option></select></label>
+<fieldset><legend>Do you need sponsorship? *</legend><label><input type="radio" name="visa" value="1" required>Yes</label><label><input type="radio" name="visa" value="2">No</label></fieldset>
+<fieldset><legend>Which offices?</legend><label><input type="checkbox" name="of" value="1">Toronto</label><label><input type="checkbox" name="of" value="2">Seattle</label><label><input type="checkbox" name="of" value="3">Austin</label></fieldset>
+<div role="group" aria-label="Are you a student?"><button type="button" class="yn">Yes</button><button type="button" class="yn">No</button></div>
+<label id="sl">Skill area</label><div class="control"><span class="single-value"></span><input role="combobox" aria-haspopup="listbox" aria-labelledby="sl" id="area"></div><div id="list"></div>
+<div id="files"><label>Resume <input type="file" id="resume"></label></div><label>Transcript <input type="file" id="grades"></label>
+<label><input type="checkbox" name="agree" required>I agree to the privacy policy</label>
+<label>Favourite tool * <input name="tool" required></label>
+<button type="submit">Submit application</button></form>
+<script>
+for (const b of document.querySelectorAll('.yn')) b.onclick = () => { document.querySelectorAll('.yn').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
+const L = ['Backend', 'Frontend'], q = document.getElementById('area'), l = document.getElementById('list'), v = document.querySelector('.single-value');
+q.onclick = q.oninput = () => { l.innerHTML = L.filter((x) => x.toLowerCase().includes(q.value.toLowerCase())).map((x) => `<div role="option">${x}</div>`).join(''); }; q.onkeydown = (e) => { if (e.key === 'Escape') l.innerHTML = ''; };
+l.onclick = (e) => { v.textContent = e.target.textContent; q.value = ''; l.innerHTML = ''; };
+document.getElementById('resume').onchange = (e) => { document.getElementById('files').textContent = e.target.files[0].name; };
+</script>

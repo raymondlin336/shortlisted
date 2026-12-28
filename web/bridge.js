@@ -1,4 +1,4 @@
-// Gives the page the same small database and message interface it had as a claude.ai artifact, backed by this computer.
+// Gives the page the same small database, file and message interface it had as a claude.ai artifact, backed by this computer.
 {
   const L = {}, api = async (path, body) => {
     const r = await fetch('api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -14,7 +14,11 @@
   let roles;
   const write = (op, p) => async (data) => { const [c, ...id] = p.split('/'); await api('write', { op, col: c, id: id.join('/'), data }); await load(c); };
   const db = { collection: (c) => ({ onSnapshot(ok, bad) { L[c] = ok; load(c).catch(bad); } }), doc: (p) => ({ set: write('set', p), update: write('update', p), delete: write('delete', p) }) };
-  const comments = { listening: false, canSendToClaude: async () => { await api('version'); return 'available'; }, anchorFor: async () => null, sendToClaude: ({ ids }) => api('request', { ids }) };
-  window.claude = { mail: { at: 0, asked: false, unclear: [] }, askMail: async () => { await api('mail', {}); claude.mail.asked = true; dispatchEvent(new Event('mailstate')); }, use: async (n) => ({ db, comments })[n] };
+  const comments = { listening: false, canSendToClaude: async () => { await api('version'); return 'available'; }, sendToClaude: ({ ids }) => api('request', { ids }) };
+  const assets = {
+    async upload(file) { const r = await fetch('api/file', { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) }, body: file }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Not uploaded'); return j; },
+    delete: (id) => api('file-delete', { id }),
+  };
+  window.claude = { mail: { at: 0, asked: false, unclear: [] }, askMail: async () => { await api('mail', {}); claude.mail = { ...claude.mail, asked: true }; dispatchEvent(new Event('mailstate')); }, use: async (n) => ({ db, comments, assets })[n] };
   poll();
 }

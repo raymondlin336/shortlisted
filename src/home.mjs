@@ -10,7 +10,7 @@ export const at = (...p) => path.join(HOME, ...p);
 export const SETTINGS = at('settings.json');
 
 export function ensureHome() {
-  for (const d of ['', 'resumes', 'screenshots']) fs.mkdirSync(at(d), { recursive: true });
+  for (const d of ['', 'resumes', 'documents', 'screenshots']) fs.mkdirSync(at(d), { recursive: true });
   if (!fs.existsSync(SETTINGS)) fs.copyFileSync(path.join(ROOT, 'examples', 'settings.json'), SETTINGS);
 }
 

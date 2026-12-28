@@ -10,9 +10,10 @@ Early and personal: built for one person's search, tested on Windows.
 
 - **Weekly search.** Reads 19 public job lists and boards, plus the career boards of companies it already knows.
 - **Eligibility checks.** Graduation date, degree, GPA, co-op enrolment, US sponsorship, start date and experience, using the posting's own words. It can be wrong, so read the posting before you apply.
-- **Review page.** Filters, approvals, application progress, preferences and notes for Claude.
+- **Review page.** Roles by match level as a list or a map, approvals, application progress, documents, preferences and notes for Claude.
 - **Resumes.** Edits a copy of your Word file, keeps the formatting, makes the PDF, and refuses any number that is not in your resume or facts file.
-- **Forms.** Fills in fields and attaches the resume. It has no submit tool, and it blocks submit buttons.
+- **Forms.** Opens a form, fills it in and attaches your files. It has no submit tool, and it blocks submit buttons.
+- **Saved form answers.** Every question and answer is kept with the application. You can read and edit them on the page, and if the browser window closes, **Open and fill** puts them all back.
 - **Written answers.** Keeps ready-made answers you can edit, and adapts the closest one to each question.
 - **Tracking.** Keeps a history for each application. With a Gmail connector in Claude, it marks applications as submitted from confirmation emails and records replies. Claude does the check; the page can't read your email by itself.
 
@@ -44,7 +45,7 @@ Then tell Claude: **"Set up Shortlisted."**
 |---|---|
 | "Run my weekly review" | Searches, reads the best new postings, shows you a shortlist |
 | "Open my page" | Gives you the address, normally http://127.0.0.1:8791/ |
-| "Prepare my approved roles" | Tailors resumes and fills in forms, then stops |
+| "Open and fill my forms" | Tailors resumes and fills in forms, then stops |
 | "I submitted the Acme one" | Records it as applied |
 | "Check my email" | Marks confirmed applications as submitted and records replies from Gmail, read only |
 
@@ -52,7 +53,7 @@ Nothing runs on a schedule unless you set one up in Claude.
 
 ## Settings
 
-Tell Claude where your transcript is and it can attach it when a form asks. `trackEmailsFrom` ignores application emails before a date.
+Upload your transcript and other files on the page, under Preferences, Documents, and Claude attaches them when a form asks. `trackEmailsFrom` ignores application emails before a date.
 
 `.shortlisted/settings.json` in your home folder. Claude changes most of it for you. [examples/settings.json](examples/settings.json) lists every option. Set `browser` to `chrome` to use Chrome.
 
