@@ -55,6 +55,6 @@ export async function currentPdf(name) {
 // Only resumes may be attached to a form.
 export async function attachable(p) {
   const f = fs.realpathSync(path.resolve(p)), ok = [at('resumes'), ...Object.values(settings().resumes || {}).map((r) => path.dirname(r))].filter((d) => fs.existsSync(d)).map((d) => fs.realpathSync(d));
-  const extra = (settings().attachments || []).map((a) => path.resolve(a).toLowerCase());
-  if (!/\.(pdf|docx)$/i.test(f) || !(ok.some((d) => f.toLowerCase().startsWith(d.toLowerCase() + path.sep)) || extra.includes(f.toLowerCase()))) throw new Error('Only resumes, and files listed under "attachments" in settings, can be attached.'); return f;
+  const extra = Object.values(settings().documents || {}).filter((a) => fs.existsSync(a)).map((a) => fs.realpathSync(a).toLowerCase());
+  if (!/\.(pdf|docx)$/i.test(f) || !(ok.some((d) => f.toLowerCase().startsWith(d.toLowerCase() + path.sep)) || extra.includes(f.toLowerCase()))) throw new Error('Only resumes, and documents saved in the profile, such as a transcript, can be attached.'); return f;
 }

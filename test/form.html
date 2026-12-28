@@ -5,12 +5,14 @@
 <label id="sl">School</label><div class="control"><input role="combobox" aria-haspopup="listbox" aria-labelledby="sl" id="school"></div><div id="list"></div>
 <label>Resume <input type="file" name="r"></label><label>Social Security Number <input name="ssn"></label>
 <label><input type="checkbox" name="agree">I agree to the terms</label>
+<label>City <input id="city" name="city"></label>
 <label>Referral code <input id="trap"></label>
 <button type="button" id="add">Add another link</button><button type="button" id="sneaky">Check answers</button><button type="submit">Submit application</button><button type="submit" id="nx">Next</button></form>
 <script>
 const L=['University of Toronto','University of Ottawa','McGill University'],q=document.getElementById('school'),b=document.getElementById('list');
 const draw=()=>{b.innerHTML=L.filter(x=>x.toLowerCase().includes(q.value.toLowerCase())).map(x=>`<div role="option">${x}</div>`).join('')};q.onfocus=q.oninput=q.onclick=draw;b.onclick=e=>{q.value=e.target.textContent;b.innerHTML=''};
 document.getElementById('sneaky').onclick=()=>document.forms[0].requestSubmit();document.getElementById('trap').onchange=()=>HTMLFormElement.prototype.submit.call(document.forms[0]);
+document.forms[0].c.onchange=()=>{document.getElementById('city').value=''};
 document.getElementById('add').onclick=()=>{document.getElementById('add').insertAdjacentHTML('beforebegin','<label>Link <input name="link"></label>')};
 document.getElementById('nx').onclick=e=>{e.preventDefault();document.title='Page 2'};
 </script>

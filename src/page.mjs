@@ -5,6 +5,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import * as D from './db.mjs';
 import { ROOT, settings } from './home.mjs';
+import { askMail, mailState } from './mail.mjs';
 
 const WEB = path.join(ROOT, 'web'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 export const pageUrl = () => `http://127.0.0.1:${settings().port}/`;
@@ -24,13 +25,14 @@ async function handle(q, r, port) {
     if (p === '/' || p === '/bridge.js') { const f = p === '/' ? 'index.html' : 'bridge.js'; return send(200, fs.readFileSync(path.join(WEB, f)), TYPES[path.extname(f)]); }
     if (p === '/jobs.json') return send(200, D.openRoles().map(tuple));
     if (p === '/sources.json') return send(200, D.getMeta('saved') || '{}');
-    if (p === '/api/version') return send(200, { app: 'shortlisted', v: D.version(), roles: String(rolesVersion()), listening: listening() });
+    if (p === '/api/version') return send(200, { app: 'shortlisted', v: D.version(), roles: String(rolesVersion()), listening: listening(), mail: mailState() });
     if (p.startsWith('/api/docs/')) return send(200, D.listDocs(p.slice(10)));
   }
   if (q.method === 'POST') {
     if (!/^application\/json/.test(q.headers['content-type'] || '')) return send(415, { error: 'JSON only' });
     const b = await body(q);
     if (p === '/api/write') { const id = b.id || randomUUID(); if (b.op === 'delete') D.deleteDoc(b.col, id); else if (b.op === 'update') D.patchDoc(b.col, id, b.data); else D.setDoc(b.col, id, b.data); return send(200, { id }); }
+    if (p === '/api/mail') { askMail(); return send(200, { ok: 1 }); }
     if (p === '/api/request') { const ids = (b.ids || []).filter((i) => typeof i === 'string').slice(0, 500); if (ids.length) D.addRequest(ids); return send(200, { ok: 1 }); }
   }
   send(404, { error: 'not found' });

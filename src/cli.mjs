@@ -8,8 +8,8 @@ const say = (x) => console.log(typeof x === 'string' ? x : JSON.stringify(x, nul
 const C = {
   async page() { const { startPage } = await import('./page.mjs'); const r = await startPage(); say(r.url + (r.mine ? '' : ' (already running)')); if (r.mine) await new Promise(() => {}); },
   async search() { const { search } = await import('./search.mjs'); const only = flag('only'); say(await search({ minutes: +(flag('minutes') || 20), only: only && String(only).split(','), boards: !a.includes('--no-boards'), log: (t) => console.error(t) })); process.exit(0); },
-  // Ends as soon as Prepare is pressed on the page, so a background run of this can wake Claude.
-  async watch() { const until = Date.now() + +(flag('minutes') || 240) * 60000; while (Date.now() < until) { D.setMeta('listening', Date.now()); const L = D.takeRequests(false); if (L.length) return say(`Prepare was pressed on the page for ${new Set(L.flatMap((r) => r.ids)).size} role(s). Call the take_requests tool now.`); await sleep(1500); } say('No request arrived.'); },
+  // Ends as soon as Prepare or Check now is pressed on the page, so a background run of this can wake Claude.
+  async watch() { const until = Date.now() + +(flag('minutes') || 240) * 60000; while (Date.now() < until) { D.setMeta('listening', Date.now()); const L = D.takeRequests(false); if (L.length) return say(`Prepare was pressed on the page for ${new Set(L.flatMap((r) => r.ids)).size} role(s). Call the take_requests tool now.`); if (D.getMeta('mailAsked')) return say('An email check was requested on the page. Follow the replies guide now.'); await sleep(1500); } say('No request arrived.'); },
   async recheck() { const { recheck } = await import('./search.mjs'); say(recheck()); },
   async import() {
     const I = await import('./import.mjs');

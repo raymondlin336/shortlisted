@@ -13,7 +13,8 @@ Early and personal: built for one person's search, tested on Windows.
 - **Review page.** Filters, approvals, application progress, preferences and notes for Claude.
 - **Resumes.** Edits a copy of your Word file, keeps the formatting, makes the PDF, and refuses any number that is not in your resume or facts file.
 - **Forms.** Fills in fields and attaches the resume. It has no submit tool, and it blocks submit buttons.
-- **Tracking.** Keeps a history for each application. With a Gmail connector in Claude, it can record replies.
+- **Written answers.** Keeps ready-made answers you can edit, and adapts the closest one to each question.
+- **Tracking.** Keeps a history for each application. With a Gmail connector in Claude, it marks applications as submitted from confirmation emails and records replies. Claude does the check; the page can't read your email by itself.
 
 ## What it will not do
 
@@ -45,11 +46,13 @@ Then tell Claude: **"Set up Shortlisted."**
 | "Open my page" | Gives you the address, normally http://127.0.0.1:8791/ |
 | "Prepare my approved roles" | Tailors resumes and fills in forms, then stops |
 | "I submitted the Acme one" | Records it as applied |
-| "Check my email for replies" | Updates applications from Gmail, read only |
+| "Check my email" | Marks confirmed applications as submitted and records replies from Gmail, read only |
 
 Nothing runs on a schedule unless you set one up in Claude.
 
 ## Settings
+
+Tell Claude where your transcript is and it can attach it when a form asks. `trackEmailsFrom` ignores application emails before a date.
 
 `.shortlisted/settings.json` in your home folder. Claude changes most of it for you. [examples/settings.json](examples/settings.json) lists every option. Set `browser` to `chrome` to use Chrome.
 

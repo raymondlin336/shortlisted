@@ -8,13 +8,13 @@
   const load = async (c) => emit(c, await api('docs/' + c));
   let seen = '';
   const poll = async () => {
-    try { const v = await api('version'); comments.listening = v.listening; if (seen && v.v !== seen) for (const c in L) await load(c); if (seen && v.roles !== roles && roles !== undefined) location.reload(); seen = v.v; roles = v.roles; } catch {}
+    try { const v = await api('version'); comments.listening = v.listening; const m = { ...v.mail, listening: v.listening }, old = JSON.stringify(claude.mail); claude.mail = m; if (JSON.stringify(m) !== old) dispatchEvent(new Event('mailstate')); if (seen && v.v !== seen) for (const c in L) await load(c); if (seen && v.roles !== roles && roles !== undefined) location.reload(); seen = v.v; roles = v.roles; } catch {}
     setTimeout(poll, document.hidden ? 8000 : 2000);
   };
   let roles;
   const write = (op, p) => async (data) => { const [c, ...id] = p.split('/'); await api('write', { op, col: c, id: id.join('/'), data }); await load(c); };
   const db = { collection: (c) => ({ onSnapshot(ok, bad) { L[c] = ok; load(c).catch(bad); } }), doc: (p) => ({ set: write('set', p), update: write('update', p), delete: write('delete', p) }) };
   const comments = { listening: false, canSendToClaude: async () => { await api('version'); return 'available'; }, anchorFor: async () => null, sendToClaude: ({ ids }) => api('request', { ids }) };
-  window.claude = { use: async (n) => ({ db, comments })[n] };
+  window.claude = { mail: { at: 0, asked: false, unclear: [] }, askMail: async () => { await api('mail', {}); claude.mail.asked = true; dispatchEvent(new Event('mailstate')); }, use: async (n) => ({ db, comments })[n] };
   poll();
 }

@@ -69,7 +69,8 @@ function scan(k) {
 export async function readForm(id) {
   const p = tab(id), fr = p.frames(), R = (await Promise.all(fr.map((f, k) => f.evaluate(scan, 'f' + k).catch(() => null)))).filter(Boolean), fields = R.flatMap((r) => r.F), buttons = R.flatMap((r) => r.B).slice(0, 40);
   const stop = fields.some((f) => f.kind === 'password') ? 'This page asks for a password. Only the user signs in or creates an account. Tell them, then continue once they say it is done.' : R.some((x) => x.robot) && fields.length < 4 ? 'This page is checking for robots. Do not try to pass it. The user can clear it in the open window, then you can continue; otherwise they apply there themselves.' : undefined;
-  return { form: idOf(p), url: p.url(), title: R[0]?.title, stop, fields, buttons, unansweredRequired: fields.filter((f) => f.required && !f.value && !f.checked && !['radio', 'checkbox', 'password'].includes(f.kind)).map((f) => f.label || f.question) };
+  const groups = {}; for (const f of fields) if (['radio', 'checkbox'].includes(f.kind)) { const k = f.question || f.label; groups[k] ||= f.checked; }
+  return { form: idOf(p), url: p.url(), title: R[0]?.title, stop, fields, buttons, leftBlank: [...fields.filter((f) => !f.value && !['radio', 'checkbox', 'password'].includes(f.kind)).map((f) => f.label || f.question), ...Object.keys(groups).filter((k) => !groups[k])].filter(Boolean).slice(0, 60), unansweredRequired: fields.filter((f) => f.required && !f.value && !f.checked && !['radio', 'checkbox', 'password'].includes(f.kind)).map((f) => f.label || f.question) };
 }
 const locate = (p, ref) => { const m = String(ref).match(/^f(\d+)e\d+$/); const f = m && p.frames()[+m[1]]; if (!f) throw new Error('Unknown field ' + ref + '. Read the form again.'); return f.locator(`[data-desk="${ref}"]`); };
 const same = (a, b) => a.toLowerCase().replace(/\s+/g, ' ').trim() === b.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -99,10 +100,13 @@ export async function fillForm(id, answers) {
         else if (k.role === 'combobox' || k.pop === 'listbox') got = await choose(p, el, String(value));
         else { await el.fill(String(value)); await el.blur().catch(() => {}); }
       });
-      done.push({ ref, value: got });
+      done.push({ ref, value: got, plain: k.type !== 'file' && k.role !== 'combobox' && k.pop !== 'listbox', check });
     } catch (e) { failed.push({ ref, why: e.message.split('\n')[0].slice(0, 1200) }); }
   }
-  return { form: idOf(p), done: done.length, failed, note: 'Nothing has been submitted.' };
+  // Some forms clear or reformat an answer after another field changes, so read each one back.
+  await p.waitForTimeout(200); const changed = [];
+  for (const d of done) if (d.plain) { const now = await locate(p, d.ref).evaluate((e, c) => (c ? e.checked ?? e.getAttribute('aria-checked') === 'true' : e.tagName === 'SELECT' ? e.selectedOptions[0]?.text.trim() : e.value ?? e.innerText), d.check, { timeout: 2000 }).catch(() => undefined); if (d.check ? now !== !!d.value : now !== undefined && String(now).replace(/\W/g, '').toLowerCase() !== String(d.value).replace(/\W/g, '').toLowerCase()) changed.push({ ref: d.ref, asked: d.value, now }); }
+  return { form: idOf(p), done: done.length, failed, ...(changed.length ? { didNotStick: changed } : {}), note: 'Nothing has been submitted.' };
 }
 export async function clickForm(id, ref) {
   const p = tab(id), el = locate(p, ref); if (!(await el.count())) throw new Error('That button is gone. Read the form again.');

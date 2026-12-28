@@ -10,7 +10,9 @@ export function docsFrom(file) {
   const out = []; for (const l of fs.readFileSync(file, 'utf8').split('\n')) { const i = l.indexOf('{"'); if (i < 0) continue; try { const d = JSON.parse(l.slice(i)); if (d.id && d.data) out.push([d.id, d.data]); } catch {} } return out;
 }
 export function importDocs(col, file) {
-  let added = 0, kept = 0; D.tx(() => { for (const [id, data] of docsFrom(file)) { const old = D.one('SELECT touched FROM docs WHERE col=? AND id=?', col, id); if (old?.touched) { kept++; continue; } D.setDoc(col, id, data, { touched: 0 }); added++; } }); return { added, kept };
+  let added = 0, kept = 0, removed = 0; const L = docsFrom(file), ids = new Set(L.map(([id]) => id)); if (!L.length) throw new Error('No entries found in ' + file);
+  D.tx(() => { for (const { id } of D.all('SELECT id FROM docs WHERE col=? AND touched=0', col)) if (!ids.has(id)) { D.deleteDoc(col, id); removed++; }
+    for (const [id, data] of L) { const old = D.one('SELECT touched FROM docs WHERE col=? AND id=?', col, id); if (old?.touched) { kept++; continue; } D.setDoc(col, id, data, { touched: 0 }); added++; } }); return { added, kept, removed };
 }
 export function importRoles(file, sources) {
   const L = JSON.parse(fs.readFileSync(file, 'utf8')); let n = 0;
