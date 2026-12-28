@@ -1,0 +1,24 @@
+{
+  "configured": false,
+  "graduation": "2028-06",
+  "degree": "bachelor",
+  "gpa": 0,
+  "inCoop": false,
+  "needsUsSponsorship": true,
+  "canWorkInCanada": true,
+  "earliestStart": "2027-05",
+  "searchYear": 2027,
+  "countries": ["Canada", "US", "Mexico"],
+  "kinds": ["Internship", "Full-time"],
+  "maxYearsExperience": 3,
+  "skills": [
+    { "name": "Python", "weight": 2, "boost": 14 },
+    { "name": "Java", "weight": 1.5, "boost": 6 }
+  ],
+  "boosts": [],
+  "resumes": {},
+  "factsFile": "",
+  "careerOpsPath": "",
+  "port": 8791,
+  "browser": "msedge"
+}

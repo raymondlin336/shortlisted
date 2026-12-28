@@ -1,0 +1,26 @@
+{
+  "name": "shortlisted",
+  "version": "0.1.0",
+  "description": "A local MCP server that helps Claude find internships, check eligibility, tailor your resume and fill in forms. You submit.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "shortlisted": "src/cli.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "page": "node src/cli.mjs page",
+    "search": "node src/cli.mjs search",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "jszip": "^3.10.2",
+    "playwright-core": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}

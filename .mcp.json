@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "shortlisted": { "command": "node", "args": ["src/server.mjs"] }
+  }
+}
